@@ -1,5 +1,11 @@
 # @devgateway/dvz-ui-react
 
+## 1.10.4
+
+### Patch Changes
+
+- [#317](https://github.com/devgateway/data-viz-ui/pull/317) [`b4dc2ca`](https://github.com/devgateway/data-viz-ui/commit/b4dc2ca8b2156c9e95e8ac87dcb6d797f88079a1) Thanks [@timothy-mugo](https://github.com/timothy-mugo)! - Fix post-based blocks (Inline List, Posts Carousel, Featured Tabs, Parallax, Timeline) not loading the selected posts in the block-editor preview. The `categories` attribute arrives as a JSON array string (`"[5,7]"`) and is now normalized to the comma-separated format the REST API expects, via a shared `normalizeCategories` helper also used by Tabbed Posts.
+
 ## 1.10.3
 
 ### Patch Changes
