@@ -14,6 +14,7 @@ import {
 import PostIntro from "../connected-templates/PostIntro";
 import { useWindowDimensionsAndDevice } from '@/lib/hooks/window-dimensions';
 import { connect } from 'react-redux';
+import { normalizeCategories } from "../utils/categories";
 
 
 interface FeaturedTabsProps {
@@ -347,7 +348,7 @@ const Wrapper: React.FC<FeatureTabsProps> = (props) => {
                 locale={locale}
                 type={type}
                 taxonomy={taxonomy}
-                categories={categories}
+                categories={normalizeCategories(categories)}
                 store={`tabbedposts_${parent}_${unique}`}
                 page={1}
                 perPage={items}
