@@ -5,6 +5,7 @@ import { injectIntl } from "react-intl";
 import { connect } from "react-redux";
 import PostIntro from "../connected-templates/PostIntro";
 import { useWindowDimensionsAndDevice } from '@/lib/hooks/window-dimensions';
+import { normalizeCategories } from "../utils/categories";
 
 const ItemMenu = ({ posts, activeItem, setActive, showLabels }) => {
   return posts
@@ -270,19 +271,7 @@ const Wrapper = (props) => {
     editing = pageModuleProps.editing;
   }
   const locale = props.intl.locale; 
-  let normalizedCategories = categories;
-  if (Array.isArray(categories)) {
-    normalizedCategories = categories.join(',');
-  } else if (typeof categories === 'string') {
-    try {
-      const parsedCategories = JSON.parse(categories);
-      if (Array.isArray(parsedCategories)) {
-        normalizedCategories = parsedCategories.join(',');
-      }
-    } catch (e) {
-      // Not JSON — already a plain string (e.g. "5,7"), use as-is.
-    }
-  }
+  const normalizedCategories = normalizeCategories(categories);
 
   const scrollable = useScrolls === 'true';
   const conditionalHeight = scrollable ? height : undefined;

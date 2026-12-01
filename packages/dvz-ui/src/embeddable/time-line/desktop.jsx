@@ -4,6 +4,7 @@ import PostIntro from "../connected-templates/PostIntro";
 import React, { useEffect, useRef, useState } from "react";
 import { Container } from "semantic-ui-react";
 import * as d3 from "d3";
+import { normalizeCategories } from "../utils/categories";
 
 const visibleStyle = {
   visibility: "visible",
@@ -479,7 +480,7 @@ const PostCarousel = (props) => {
         locale={locale}
         type={type}
         taxonomy={taxonomy}
-        categories={categories}
+        categories={normalizeCategories(categories)}
         store={"carousel_" + parent + "_" + unique}
         page={1}
         perPage={items}
