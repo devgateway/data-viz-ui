@@ -28,7 +28,7 @@ function CategoryFilter(props: CategoryFilterProps) {
   const allowedIds: number[] = valueIdsRaw ? (JSON.parse(valueIdsRaw) as number[]) : []
 
   const { data: allValues = [] } = useGetCategoryValuesQuery(
-    apiUrl && categoryId ? { baseUrl: apiUrl, categoryId } : skipToken
+    apiUrl && categoryId ? { baseUrl: apiUrl, categoryId, inUse: true } : skipToken
   )
 
   const values = (!showAll && allowedIds.length > 0)

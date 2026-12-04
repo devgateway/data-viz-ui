@@ -38,8 +38,9 @@ export const portalApi = createApi({
       providesTags: (_result, _error, baseUrl) => [{ type: 'Categories', id: baseUrl }],
     }),
     // GET /categories/{id}/values
-    getCategoryValues: builder.query<CategoryValue[], { baseUrl: string; categoryId: number }>({
-      query: ({ baseUrl, categoryId }) => joinApiUrl(baseUrl, `/categories/${categoryId}/values`),
+    getCategoryValues: builder.query<CategoryValue[], { baseUrl: string; categoryId: number; inUse?: boolean }>({
+      query: ({ baseUrl, categoryId, inUse }) =>
+        joinApiUrl(baseUrl, `/categories/${categoryId}/values${inUse ? '?inUse=true' : ''}`),
       providesTags: (_result, _error, { baseUrl, categoryId }) => [{ type: 'CategoryValues', id: `${baseUrl}/${categoryId}` }],
     }),
     // GET /category-values/{id}/summary
