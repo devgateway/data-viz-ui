@@ -2,8 +2,8 @@ export interface PostsQuery {
     type?: string;
     taxonomy?: string;
     categories?: string | number | Array<string | number>;
-    before?: string;
-    after?: string;
+    before?: string | Date;
+    after?: string | Date;
     perPage?: number;
     page?: number;
     fields?: string | string[];
@@ -16,6 +16,7 @@ export interface PostsQuery {
 
 const normalize = (value: unknown): string | undefined => {
     if (value === undefined || value === null || value === '') return undefined;
+    if (value instanceof Date) return String(value.getTime());
     return Array.isArray(value) ? value.join(',') : String(value);
 };
 
