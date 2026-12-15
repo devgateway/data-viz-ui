@@ -1,8 +1,9 @@
-import React, { useEffect, useRef } from 'react'
+import React, { useEffect } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { getPosts } from '../reducers/actions'
 import { PostContext } from './Context'
 import { Container, Loader, Segment } from "semantic-ui-react"
+import { postsQueryKey } from "../util/posts-query"
 import LocalizedProvider from "./LocalizedProvider"
 
 const PostProvider = (props) => {
@@ -20,6 +21,7 @@ const PostProvider = (props) => {
         previewNonce,
         previewId,
         search,
+        after,
         children
     } = props;
 
@@ -30,31 +32,10 @@ const PostProvider = (props) => {
     const error = useSelector(state => state.getIn(['wordpress', store, 'error']));
     const loading = useSelector(state => state.getIn(['wordpress', store, 'loading']));
 
-    const prevProps = useRef({type, categories, locale, slug, taxonomy, page, perPage, search}).current;
-
-    useEffect(() => {
-
-        if (type != prevProps.type || categories != prevProps.categories || locale != prevProps.locale || slug != prevProps.slug ||
-            taxonomy != prevProps.taxonomy || page != prevProps.page || perPage != prevProps.perPage || search != prevProps.search
-        ) {
-            dispatch(getPosts({
-                slug,
-                type,
-                taxonomy,
-                categories,
-                before,
-                perPage,
-                page,
-                fields,
-                store,
-                locale,
-                previewNonce,
-                previewId,
-                search
-            }));
-        }
-
-    }, [type, categories, locale, slug, taxonomy, page, perPage, search]);
+    const queryKey = postsQueryKey({
+        type, taxonomy, categories, before, after, perPage, page, fields, slug,
+        locale, previewNonce, previewId, search
+    });
 
     useEffect(() => {
         dispatch(getPosts({
@@ -70,13 +51,12 @@ const PostProvider = (props) => {
             locale,
             previewNonce,
             previewId,
-            search
+            search,
+            after
         }));
-    }, []);
+    }, [queryKey, store]);
 
-    if (posts && posts.length > 0) {
-        return <PostContext.Provider value={{ posts, locale, meta }}>{children}</PostContext.Provider>;
-    } else if (error) {
+    if (error) {
         return (
             <Segment color={"red"}>
                 <h1>500</h1>
@@ -86,9 +66,11 @@ const PostProvider = (props) => {
     } else if (loading) {
         return (
             <Container>
-                <Loader>Loading</Loader>
+                <Loader active inline="centered">Loading</Loader>
             </Container>
         );
+    } else if (posts && posts.length > 0) {
+        return <PostContext.Provider value={{ posts, locale, meta, store, queryKey }}>{children}</PostContext.Provider>;
     } else {
         return (
             <Container>

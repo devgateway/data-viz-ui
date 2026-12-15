@@ -5,6 +5,10 @@ export interface PostContextType {
     posts: Post[] | null
     meta: any
     locale: string | undefined
+    /** Store (redux bucket) the provider is fetching into */
+    store?: string
+    /** Key of the query the provider fetched (see postsQueryKey) */
+    queryKey?: string
 }
 
 export interface PageContextType {
