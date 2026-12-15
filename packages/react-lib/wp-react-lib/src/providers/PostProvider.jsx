@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from 'react-redux'
 import { getPosts } from '../reducers/actions'
 import { PostContext } from './Context'
 import { Container, Loader, Segment } from "semantic-ui-react"
+import { postsQueryKey } from "../util/posts-query"
 import LocalizedProvider from "./LocalizedProvider"
 
 const PostProvider = (props) => {
@@ -31,8 +32,10 @@ const PostProvider = (props) => {
     const error = useSelector(state => state.getIn(['wordpress', store, 'error']));
     const loading = useSelector(state => state.getIn(['wordpress', store, 'loading']));
 
-    const categoriesKey = Array.isArray(categories) ? categories.join(',') : categories;
-    const fieldsKey = Array.isArray(fields) ? fields.join(',') : fields;
+    const queryKey = postsQueryKey({
+        type, taxonomy, categories, before, after, perPage, page, fields, slug,
+        locale, previewNonce, previewId, search
+    });
 
     useEffect(() => {
         dispatch(getPosts({
@@ -51,7 +54,7 @@ const PostProvider = (props) => {
             search,
             after
         }));
-    }, [type, categoriesKey, locale, slug, taxonomy, page, perPage, search, before, after, fieldsKey, previewId, previewNonce, store]);
+    }, [queryKey, store]);
 
     if (error) {
         return (
@@ -67,7 +70,7 @@ const PostProvider = (props) => {
             </Container>
         );
     } else if (posts && posts.length > 0) {
-        return <PostContext.Provider value={{ posts, locale, meta, store }}>{children}</PostContext.Provider>;
+        return <PostContext.Provider value={{ posts, locale, meta, store, queryKey }}>{children}</PostContext.Provider>;
     } else {
         return (
             <Container>

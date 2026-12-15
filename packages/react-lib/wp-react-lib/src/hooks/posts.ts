@@ -1,7 +1,8 @@
-import { useEffect, useRef, useContext } from "react";
+import { useEffect, useContext } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { getPosts } from '../reducers/actions';
 import { PostContext } from '../providers/Context';
+import { postsQueryKey } from '../util/posts-query';
 
 interface UsePostsProps {
     type?: string;
@@ -58,46 +59,26 @@ export const usePosts = (props: UsePostsProps): UsePostsReturn => {
 
     const dispatch = useDispatch() as any; // Type assertion to handle thunk actions
 
-    const meta = useSelector((state: any) => state.getIn(['wordpress', store, 'meta']));
-    const posts = useSelector((state: any) => state.getIn(['wordpress', store, 'items']));
-    const error = useSelector((state: any) => state.getIn(['wordpress', store, 'error']));
-    const loading = useSelector((state: any) => state.getIn(['wordpress', store, 'loading']));
+    const queryKey = postsQueryKey({
+        type, taxonomy, categories, before, after, perPage, page, fields, slug,
+        locale, previewNonce, previewId, search
+    });
 
-    const prevProps = useRef({categories, locale, slug, taxonomy, page, perPage, search}).current;
+    // The provider's result can only be reused when it answers the same query
+    // for the same bucket. A different query on the provider's bucket gets its
+    // own bucket, so it neither returns the provider's data nor overwrites it
+    // (which would flip the provider to loading and unmount this component).
+    const isProviderStore = postContext.store === store;
+    const sharesProviderResult = isProviderStore && postContext.queryKey === queryKey;
+    const requestStore = isProviderStore && !sharesProviderResult ? `${store}#${queryKey}` : store;
 
-    useEffect(() => {
-        if (categories !== prevProps.categories ||
-            locale !== prevProps.locale ||
-            slug !== prevProps.slug ||
-            taxonomy !== prevProps.taxonomy ||
-            page !== prevProps.page ||
-            perPage !== prevProps.perPage ||
-            search !== prevProps.search
-        ) {
-            dispatch(getPosts({
-                slug,
-                type,
-                taxonomy,
-                categories,
-                before,
-                perPage,
-                page,
-                fields,
-                store,
-                locale,
-                previewNonce,
-                previewId,
-                search,
-                after
-            }));
-        }
-    }, [categories, locale, slug, taxonomy, page, perPage, search, dispatch, type, before, fields, store, previewNonce, previewId]);
+    const meta = useSelector((state: any) => state.getIn(['wordpress', requestStore, 'meta']));
+    const posts = useSelector((state: any) => state.getIn(['wordpress', requestStore, 'items']));
+    const error = useSelector((state: any) => state.getIn(['wordpress', requestStore, 'error']));
+    const loading = useSelector((state: any) => state.getIn(['wordpress', requestStore, 'loading']));
 
     useEffect(() => {
-        // PostProvider renders its children only once its own request for this
-        // store has completed. Fetching again on mount would flip the store back
-        // to loading, make the provider unmount this component and loop forever.
-        if (postContext.store === store) return;
+        if (sharesProviderResult) return;
         dispatch(getPosts({
             slug,
             type,
@@ -107,14 +88,16 @@ export const usePosts = (props: UsePostsProps): UsePostsReturn => {
             perPage,
             page,
             fields,
-            store,
+            store: requestStore,
             locale,
             previewNonce,
             previewId,
             search,
             after
         }));
-    }, []);
+        // queryKey covers every request input; requestStore covers the bucket.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [queryKey, requestStore, sharesProviderResult, dispatch]);
 
     return {
         posts: posts || [],
