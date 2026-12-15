@@ -49,7 +49,7 @@ const PostProvider = (props) => {
             previewId,
             search
         }));
-    }, [type, categoriesKey, locale, slug, taxonomy, page, perPage, search, before, fieldsKey, previewId, previewNonce]);
+    }, [type, categoriesKey, locale, slug, taxonomy, page, perPage, search, before, fieldsKey, previewId, previewNonce, store]);
 
     if (error) {
         return (
