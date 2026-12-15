@@ -104,6 +104,7 @@ export const getPosts = ({
             const { data, meta } = response;
             dispatch({
                 type: LOAD_POSTS_DONE,
+                requestKey,
                 data,
                 slug,
                 taxonomy,
@@ -125,6 +126,7 @@ export const getPosts = ({
             postsControllers.delete(store);
             dispatch({
                 type: LOAD_POSTS_ERROR,
+                requestKey,
                 error,
                 slug,
                 taxonomy,
