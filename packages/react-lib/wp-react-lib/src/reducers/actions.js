@@ -66,6 +66,16 @@ export const getPostByTaxonomy = ({
         });
 };
 
+const postsControllers = new Map();
+const categoriesControllers = new Map();
+
+const beginRequest = (controllers, key) => {
+    controllers.get(key)?.abort();
+    const controller = new AbortController();
+    controllers.set(key, controller);
+    return controller.signal;
+};
+
 export const getPosts = ({
     slug,
     type,
@@ -83,16 +93,17 @@ export const getPosts = ({
     after
 }) => (dispatch, getState) => {
 
-    const requestKey = JSON.stringify({ slug, type, taxonomy, categories, before, perPage, page, fields, locale, previewId, search, after });
+    const signal = beginRequest(postsControllers, store);
 
-    dispatch({ type: LOAD_POSTS, requestKey, slug, taxonomy, categories, before, perPage, page, fields, store, locale, after });
+    dispatch({ type: LOAD_POSTS, slug, taxonomy, categories, before, perPage, page, fields, store, locale, after });
 
-    wp.getPosts({ slug, type, taxonomy, categories, before, perPage, page, fields, locale, previewNonce, previewId, search, after })
+    wp.getPosts({ slug, type, taxonomy, categories, before, perPage, page, fields, locale, previewNonce, previewId, search, after, signal })
         .then(response => {
+            if (signal.aborted) return;
+            postsControllers.delete(store);
             const { data, meta } = response;
             dispatch({
                 type: LOAD_POSTS_DONE,
-                requestKey,
                 data,
                 slug,
                 taxonomy,
@@ -110,9 +121,10 @@ export const getPosts = ({
             });
 
         }).catch(error => {
+            if (signal.aborted) return;
+            postsControllers.delete(store);
             dispatch({
                 type: LOAD_POSTS_ERROR,
-                requestKey,
                 error,
                 slug,
                 taxonomy,
@@ -248,9 +260,12 @@ export const getCategories = ({
     locale,
     store
 }) => (dispatch, getState) => {
+    const signal = beginRequest(categoriesControllers, store);
     dispatch({ type: LOAD_CATEGORIES, context, page, perPage, search, exclude, include, order, orderby, hideEmpty, parent, post, slug, locale, store });
-    wp.getCategories({ context, page, perPage, search, exclude, include, order, orderby, hideEmpty, parent, post, slug, locale })
+    wp.getCategories({ context, page, perPage, search, exclude, include, order, orderby, hideEmpty, parent, post, slug, locale, signal })
         .then(response => {
+            if (signal.aborted) return;
+            categoriesControllers.delete(store);
             const { data, meta } = response;
             dispatch({
                 type: LOAD_CATEGORIES_DONE,
@@ -273,6 +288,8 @@ export const getCategories = ({
             });
         })
         .catch(error => {
+            if (signal.aborted) return;
+            categoriesControllers.delete(store);
             dispatch({
                 type: LOAD_CATEGORIES_ERROR,
                 error,

@@ -98,17 +98,13 @@ export default (state = initialState, action) => {
 
         /*WP Posts*/
         case LOAD_POSTS: {
-            const { store, requestKey } = action;
+            const { store } = action;
             return state.setIn([store, 'loading'], true)
-                .deleteIn([store, 'error'])
-                .setIn([store, 'requestKey'], requestKey);
+                .deleteIn([store, 'error']);
 
         }
         case LOAD_POSTS_DONE: {
-            const { data, meta, store, requestKey } = action;
-            if (requestKey !== undefined && state.getIn([store, 'requestKey']) !== requestKey) {
-                return state;
-            }
+            const { data, meta, store } = action;
             return state.setIn([store, 'loading'], false)
                 .deleteIn([store, 'error'])
                 .setIn([store, 'meta'], meta)
@@ -116,10 +112,7 @@ export default (state = initialState, action) => {
 
         }
         case LOAD_POSTS_ERROR: {
-            const { store, requestKey } = action;
-            if (requestKey !== undefined && state.getIn([store, 'requestKey']) !== requestKey) {
-                return state;
-            }
+            const { store } = action;
             return state
                 .setIn([store, 'loading'], false)
                 .setIn([store, 'items'], undefined)
@@ -274,7 +267,8 @@ export default (state = initialState, action) => {
         /*WP Categories API*/
         case LOAD_CATEGORIES: {
             const { store } = action;
-            return state.setIn([store, 'loading'], true);
+            return state.setIn([store, 'loading'], true)
+                .deleteIn([store, 'error']);
         }
         case LOAD_CATEGORIES_DONE: {
             const { data, meta, store } = action;

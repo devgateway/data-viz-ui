@@ -59,11 +59,11 @@ export const post = (url: string, params: Record<string, unknown>, isBlob?: bool
             })
     })
 }
-export const get = (url: string, _params: Record<string, unknown> = {}) => {
+export const get = (url: string, _params: Record<string, unknown> = {}, signal?: AbortSignal) => {
     console.log("get", url);
     return new Promise((resolve, reject) => {
 
-        fetch(url, {credentials: 'include'})
+        fetch(url, {credentials: 'include', signal})
             .then(
                 function (response) {
                     if (response.status !== 200) {
@@ -77,7 +77,7 @@ export const get = (url: string, _params: Record<string, unknown> = {}) => {
                         })
 
                         resolve({data, meta})
-                    })
+                    }).catch(reject)
                 }
             )
             .catch(function (err) {
@@ -132,7 +132,8 @@ export const getPosts = ({
     previewId,
     search,
     after,
-    apiBaseUrl
+    apiBaseUrl,
+    signal
 }: {
     slug?: string;
     type?: string;
@@ -148,6 +149,7 @@ export const getPosts = ({
     search?: string;
     after?: Date;
     apiBaseUrl?: string;
+    signal?: AbortSignal;
 }) => {
 
     let url = apiBaseUrl ? apiBaseUrl + "/wp/v2/" : API_ROOT + '/wp/v2/';
@@ -185,7 +187,7 @@ export const getPosts = ({
             }
         }
     }
-    return get(url)
+    return get(url, {}, signal)
 }
 
 export const getPages = ({
@@ -279,7 +281,8 @@ export const getCategories = ({
     post,
     slug,
     locale,
-    apiBaseUrl
+    apiBaseUrl,
+    signal
 }: {
     context?: string;
     page?: number;
@@ -295,6 +298,7 @@ export const getCategories = ({
     slug?: string;
     locale?: string;
     apiBaseUrl?: string;
+    signal?: AbortSignal;
 })=> {
     const apiUrl = apiBaseUrl ? apiBaseUrl + "/wp/v2/categories" : API_ROOT + '/wp/v2/categories';
     let url = apiUrl + '?lang=' + locale
@@ -310,7 +314,7 @@ export const getCategories = ({
     + (parent ? '&parent=' + parent : '')
     + (post ? '&post=' + post : '')
     + (slug ? '&slug=' + slug : '')
-    return get(url)
+    return get(url, {}, signal)
 }
 
 export const getYearRange = (apiBaseUrl?: string) => {

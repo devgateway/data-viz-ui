@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect } from 'react';
 import LocalizedProvider from "./LocalizedProvider";
 import { CategoriesContext } from './Context';
 import { getCategories } from '../reducers/actions'
@@ -51,32 +51,6 @@ const CategoriesProvider = (props: CategoriesComponentProps) => {
     const error = useSelector((state: any) => state.getIn(['wordpress', store, 'error']));
     const loading = useSelector((state: any) => state.getIn(['wordpress', store, 'loading']));
 
-    const prevProps = useRef({ context, page, perPage, search, exclude, include, order, orderby, hideEmpty, parent, post, slug, locale }).current;
-
-    useEffect(() => {
-        if (context != prevProps.context || page != prevProps.page || perPage != prevProps.perPage
-            || search != prevProps.search || exclude != prevProps.exclude || include != prevProps.include
-            || order != prevProps.order || orderby != prevProps.orderby || hideEmpty != prevProps.hideEmpty
-            || parent != prevProps.parent || post != prevProps.post || slug != prevProps.slug || locale != prevProps.locale) {
-            dispatch(getCategories({
-                context,
-                page,
-                perPage,
-                search,
-                exclude,
-                include,
-                order,
-                orderby,
-                hideEmpty,
-                parent,
-                post,
-                slug,
-                locale,
-                store
-            }));
-        }
-    }, [context, page, perPage, search, exclude, include, order, orderby, hideEmpty, parent, post, slug, locale]);
-
     useEffect(() => {
         dispatch(getCategories({
             context,
@@ -94,7 +68,7 @@ const CategoriesProvider = (props: CategoriesComponentProps) => {
             locale,
             store
         }));
-    }, []);
+    }, [context, page, perPage, search, exclude, include, order, orderby, hideEmpty, parent, post, slug, locale, store]);
 
     if (error) {
         return (

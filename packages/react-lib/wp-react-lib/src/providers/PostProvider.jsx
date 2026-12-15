@@ -31,6 +31,7 @@ const PostProvider = (props) => {
     const loading = useSelector(state => state.getIn(['wordpress', store, 'loading']));
 
     const categoriesKey = Array.isArray(categories) ? categories.join(',') : categories;
+    const fieldsKey = Array.isArray(fields) ? fields.join(',') : fields;
 
     useEffect(() => {
         dispatch(getPosts({
@@ -48,7 +49,7 @@ const PostProvider = (props) => {
             previewId,
             search
         }));
-    }, [type, categoriesKey, locale, slug, taxonomy, page, perPage, search]);
+    }, [type, categoriesKey, locale, slug, taxonomy, page, perPage, search, before, fieldsKey, previewId, previewNonce]);
 
     if (error) {
         return (
