@@ -83,13 +83,16 @@ export const getPosts = ({
     after
 }) => (dispatch, getState) => {
 
-    dispatch({ type: LOAD_POSTS, slug, taxonomy, categories, before, perPage, page, fields, store, locale, after });
+    const requestKey = JSON.stringify({ slug, type, taxonomy, categories, before, perPage, page, fields, locale, previewId, search, after });
+
+    dispatch({ type: LOAD_POSTS, requestKey, slug, taxonomy, categories, before, perPage, page, fields, store, locale, after });
 
     wp.getPosts({ slug, type, taxonomy, categories, before, perPage, page, fields, locale, previewNonce, previewId, search, after })
         .then(response => {
             const { data, meta } = response;
             dispatch({
                 type: LOAD_POSTS_DONE,
+                requestKey,
                 data,
                 slug,
                 taxonomy,
@@ -109,6 +112,7 @@ export const getPosts = ({
         }).catch(error => {
             dispatch({
                 type: LOAD_POSTS_ERROR,
+                requestKey,
                 error,
                 slug,
                 taxonomy,
