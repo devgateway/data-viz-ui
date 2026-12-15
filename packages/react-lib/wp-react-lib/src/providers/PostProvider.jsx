@@ -51,7 +51,7 @@ const PostProvider = (props) => {
             search,
             after
         }));
-    }, [type, categoriesKey, locale, slug, taxonomy, page, perPage, search, before, after, fieldsKey, previewId, previewNonce, store]);
+    }, [type, categoriesKey, locale, slug, taxonomy, page, perPage, search, before instanceof Date ? before.getTime() : before, after instanceof Date ? after.getTime() : after, fieldsKey, previewId, previewNonce, store]);
 
     if (error) {
         return (
