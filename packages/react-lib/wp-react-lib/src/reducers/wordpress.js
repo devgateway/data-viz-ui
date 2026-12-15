@@ -98,12 +98,17 @@ export default (state = initialState, action) => {
 
         /*WP Posts*/
         case LOAD_POSTS: {
-            const { data, store } = action;
-            return state.setIn([store, 'loading'], true);
+            const { store, requestKey } = action;
+            return state.setIn([store, 'loading'], true)
+                .deleteIn([store, 'error'])
+                .setIn([store, 'requestKey'], requestKey);
 
         }
         case LOAD_POSTS_DONE: {
-            const { data, meta, store } = action;
+            const { data, meta, store, requestKey } = action;
+            if (requestKey !== undefined && state.getIn([store, 'requestKey']) !== requestKey) {
+                return state;
+            }
             return state.setIn([store, 'loading'], false)
                 .deleteIn([store, 'error'])
                 .setIn([store, 'meta'], meta)
@@ -111,9 +116,13 @@ export default (state = initialState, action) => {
 
         }
         case LOAD_POSTS_ERROR: {
-            const { store } = action;
+            const { store, requestKey } = action;
+            if (requestKey !== undefined && state.getIn([store, 'requestKey']) !== requestKey) {
+                return state;
+            }
             return state
                 .setIn([store, 'loading'], false)
+                .setIn([store, 'items'], undefined)
                 .setIn([store, 'error'], action.error);
         }
 
