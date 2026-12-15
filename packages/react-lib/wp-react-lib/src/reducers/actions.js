@@ -66,14 +66,38 @@ export const getPostByTaxonomy = ({
         });
 };
 
-const postsControllers = new Map();
-const categoriesControllers = new Map();
+// In-flight requests are tracked per Redux store (identified by its getState
+// function) and per slice, so independent stores never abort each other.
+const controllersByStore = new WeakMap();
 
-const beginRequest = (controllers, key) => {
+const getControllers = (getState, slice) => {
+    let slices = controllersByStore.get(getState);
+    if (!slices) {
+        slices = new Map();
+        controllersByStore.set(getState, slices);
+    }
+    let controllers = slices.get(slice);
+    if (!controllers) {
+        controllers = new Map();
+        slices.set(slice, controllers);
+    }
+    return controllers;
+};
+
+const beginRequest = (getState, slice, key) => {
+    const controllers = getControllers(getState, slice);
     controllers.get(key)?.abort();
     const controller = new AbortController();
     controllers.set(key, controller);
     return controller.signal;
+};
+
+const finishRequest = (getState, slice, key, signal) => {
+    const controllers = getControllers(getState, slice);
+    // Only clear the entry if it still belongs to this request.
+    if (controllers.get(key)?.signal === signal) {
+        controllers.delete(key);
+    }
 };
 
 export const getPosts = ({
@@ -93,18 +117,17 @@ export const getPosts = ({
     after
 }) => (dispatch, getState) => {
 
-    const signal = beginRequest(postsControllers, store);
+    const signal = beginRequest(getState, 'posts', store);
 
     dispatch({ type: LOAD_POSTS, slug, taxonomy, categories, before, perPage, page, fields, store, locale, after });
 
     wp.getPosts({ slug, type, taxonomy, categories, before, perPage, page, fields, locale, previewNonce, previewId, search, after, signal })
         .then(response => {
             if (signal.aborted) return;
-            postsControllers.delete(store);
+            finishRequest(getState, 'posts', store, signal);
             const { data, meta } = response;
             dispatch({
                 type: LOAD_POSTS_DONE,
-                requestKey,
                 data,
                 slug,
                 taxonomy,
@@ -123,10 +146,9 @@ export const getPosts = ({
 
         }).catch(error => {
             if (signal.aborted) return;
-            postsControllers.delete(store);
+            finishRequest(getState, 'posts', store, signal);
             dispatch({
                 type: LOAD_POSTS_ERROR,
-                requestKey,
                 error,
                 slug,
                 taxonomy,
@@ -262,12 +284,12 @@ export const getCategories = ({
     locale,
     store
 }) => (dispatch, getState) => {
-    const signal = beginRequest(categoriesControllers, store);
+    const signal = beginRequest(getState, 'categories', store);
     dispatch({ type: LOAD_CATEGORIES, context, page, perPage, search, exclude, include, order, orderby, hideEmpty, parent, post, slug, locale, store });
     wp.getCategories({ context, page, perPage, search, exclude, include, order, orderby, hideEmpty, parent, post, slug, locale, signal })
         .then(response => {
             if (signal.aborted) return;
-            categoriesControllers.delete(store);
+            finishRequest(getState, 'categories', store, signal);
             const { data, meta } = response;
             dispatch({
                 type: LOAD_CATEGORIES_DONE,
@@ -291,7 +313,7 @@ export const getCategories = ({
         })
         .catch(error => {
             if (signal.aborted) return;
-            categoriesControllers.delete(store);
+            finishRequest(getState, 'categories', store, signal);
             dispatch({
                 type: LOAD_CATEGORIES_ERROR,
                 error,

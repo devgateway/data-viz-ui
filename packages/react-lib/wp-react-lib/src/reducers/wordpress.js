@@ -100,14 +100,12 @@ export default (state = initialState, action) => {
         case LOAD_POSTS: {
             const { store } = action;
             return state.setIn([store, 'loading'], true)
-                .deleteIn([store, 'error']);
+                .deleteIn([store, 'error'])
+                .deleteIn([store, 'items']);
 
         }
         case LOAD_POSTS_DONE: {
-            const { data, meta, store, requestKey } = action;
-            if (requestKey !== undefined && state.getIn([store, 'requestKey']) !== requestKey) {
-                return state;
-            }
+            const { data, meta, store } = action;
             return state.setIn([store, 'loading'], false)
                 .deleteIn([store, 'error'])
                 .setIn([store, 'meta'], meta)
@@ -115,13 +113,10 @@ export default (state = initialState, action) => {
 
         }
         case LOAD_POSTS_ERROR: {
-            const { store, requestKey } = action;
-            if (requestKey !== undefined && state.getIn([store, 'requestKey']) !== requestKey) {
-                return state;
-            }
+            const { store } = action;
             return state
                 .setIn([store, 'loading'], false)
-                .setIn([store, 'items'], undefined)
+                .deleteIn([store, 'items'])
                 .setIn([store, 'error'], action.error);
         }
 

@@ -94,6 +94,10 @@ export const usePosts = (props: UsePostsProps): UsePostsReturn => {
     }, [categories, locale, slug, taxonomy, page, perPage, search, dispatch, type, before, fields, store, previewNonce, previewId]);
 
     useEffect(() => {
+        // PostProvider renders its children only once its own request for this
+        // store has completed. Fetching again on mount would flip the store back
+        // to loading, make the provider unmount this component and loop forever.
+        if (postContext.store === store) return;
         dispatch(getPosts({
             slug,
             type,

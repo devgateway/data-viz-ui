@@ -20,6 +20,7 @@ const PostProvider = (props) => {
         previewNonce,
         previewId,
         search,
+        after,
         children
     } = props;
 
@@ -47,9 +48,10 @@ const PostProvider = (props) => {
             locale,
             previewNonce,
             previewId,
-            search
+            search,
+            after
         }));
-    }, [type, categoriesKey, locale, slug, taxonomy, page, perPage, search, before, fieldsKey, previewId, previewNonce, store]);
+    }, [type, categoriesKey, locale, slug, taxonomy, page, perPage, search, before, after, fieldsKey, previewId, previewNonce, store]);
 
     if (error) {
         return (
@@ -65,7 +67,7 @@ const PostProvider = (props) => {
             </Container>
         );
     } else if (posts && posts.length > 0) {
-        return <PostContext.Provider value={{ posts, locale, meta }}>{children}</PostContext.Provider>;
+        return <PostContext.Provider value={{ posts, locale, meta, store }}>{children}</PostContext.Provider>;
     } else {
         return (
             <Container>
