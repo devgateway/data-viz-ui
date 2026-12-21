@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { Container, Grid, Label } from 'semantic-ui-react'
 import { MediaConsumer, MediaProvider, PostConsumer, PostIcon, PostProvider, utils } from "@devgateway/wp-react-lib";
+import { normalizeCategories } from "../utils/categories";
 import PostIntro from "../connected-templates/PostIntro";
 import PostContent from '../connected-templates/PostContent';
 import { injectIntl, WrappedComponentProps, useIntl } from 'react-intl';
@@ -194,7 +195,7 @@ const Root = (props: InlineListProps) => {
                 type={type}
                 locale={locale}
                 taxonomy={taxonomy}
-                categories={categories}
+                categories={normalizeCategories(categories)}
                 store={"inline_list_" + parent + "_" + unique}
                 page={1}
                 perPage={items}

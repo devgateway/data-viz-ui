@@ -1,4 +1,5 @@
 import { PostConsumer, PostIntro, PostProvider } from "@devgateway/wp-react-lib";
+import { normalizeCategories } from "../utils/categories";
 
 // import 'pure-react-carousel/dist/react-carousel.es.css';
 import React from "react";
@@ -86,7 +87,7 @@ const PostCarousel = (props: PostCarouselProps) => {
     } = props
     return <Container style={{ height: `${height}px` }} className={`viz post carousel ${editing ? 'editing' : ''}`} fluid={true}>
 
-        <PostProvider type={type} taxonomy={taxonomy} categories={categories}
+        <PostProvider type={type} taxonomy={taxonomy} categories={normalizeCategories(categories)}
             store={"carousel_" + parent + "_" + unique} page={1}
             perPage={items}>
             <PostConsumer>

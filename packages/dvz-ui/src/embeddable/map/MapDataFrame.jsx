@@ -2,7 +2,6 @@ import React from 'react';
 
 const MapDataFrame = (props) => {
     const {data, measures, customMeasureLabels, children, source, extraDimension, allDimensions} = props;
-    console.log("MapDataFrame props:", props);
 
     const sourceDimensions = (source || '').split('/').filter(Boolean);
     const primarySourceDimension = sourceDimensions.length > 0 ? sourceDimensions[0] : null;

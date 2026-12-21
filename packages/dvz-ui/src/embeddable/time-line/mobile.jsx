@@ -7,6 +7,7 @@ import * as d3 from "d3";
 import { Modal } from "semantic-ui-react";
 import { useWindowDimensionsAndDevice } from "@/lib/hooks/window-dimensions";
 import { useScreenOrientation } from "@/lib/hooks/screen-orientation";
+import { normalizeCategories } from "../utils/categories";
 
 const visibleStyle = {
   visibility: "visible",
@@ -448,7 +449,7 @@ const PostCarousel = (props) => {
         locale={locale}
         type={type}
         taxonomy={taxonomy}
-        categories={categories}
+        categories={normalizeCategories(categories)}
         store={`carousel_${parent}_${unique}`}
         page={1}
         perPage={items}

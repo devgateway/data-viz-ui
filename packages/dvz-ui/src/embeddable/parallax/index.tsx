@@ -4,6 +4,7 @@ import { PostConsumer, PostProvider} from "@devgateway/wp-react-lib";
 import {Parallax, ParallaxLayer} from '@react-spring/parallax'
 import PostContent from "../connected-templates/PostContent";
 import {parse} from "../utils/index.js";
+import { normalizeCategories } from "../utils/categories";
 
 interface ListOfPostProps {
     posts?: any[],
@@ -82,7 +83,7 @@ const Root = (props) => {
         <Parallax  ref={parallax} pages={scrolls}>
             <PostProvider type={type}
                           taxonomy={taxonomy}
-                          categories={categories}
+                          categories={normalizeCategories(categories)}
                           store={"parallax" + parent + "_" + unique}
                           page={1}
                           perPage={50}>
